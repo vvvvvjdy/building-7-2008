@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="./photo-v5.css?v=0.7.0">
 <link rel="stylesheet" href="./archive-v6.css?v=0.7.0">
 <link rel="stylesheet" href="./ending-v7.css?v=0.7.0">
-<link rel="stylesheet" href="./prologue.css?v=0.7.0">
+<link rel="stylesheet" href="./prologue.css?v=0.7.3">
 </head>
 <body>
 <div class="desktop" id="desktop">
@@ -22,7 +22,7 @@
   <div id="screen" tabindex="-1"></div>
  </main>
  <div id="window-placeholder" class="window-placeholder" hidden><p>旧硬盘仍在这里。你的调查进度已保存。</p><button data-action="restore">打开档案窗口</button></div>
- <footer class="taskbar"><button class="start-pill" data-action="menu"><i class="win-flag" aria-hidden="true"><b></b><b></b><b></b><b></b></i>开始</button><button class="show-desktop" data-action="minimize" aria-label="显示桌面" title="显示桌面">▣</button><button class="task-item" data-action="restore"><span id="task-icon"></span><span id="task-label">旧硬盘 (E:)</span></button><span class="tray"><button data-action="settings" aria-label="声音与显示设置" title="声音与显示设置">♪</button><span>CH</span><button class="clock" data-action="timeline" title="调查时间线">23:59</button></span></footer>
+ <footer class="taskbar"><button class="start-pill" data-action="menu"><i class="win-flag" aria-hidden="true"><b></b><b></b><b></b><b></b></i>开始</button><button class="show-desktop" data-action="minimize" aria-label="显示桌面" title="显示桌面">▣</button><button class="task-item" data-action="restore"><span id="task-icon"></span><span id="task-label">旧硬盘 (E:)</span></button><nav class="rewind-tools" aria-label="调查导航"><button type="button" class="rewind-start" data-action="restart-film" aria-label="重新开始调查，清空本轮进度并返回片头" title="重新开始调查，清空本轮进度并返回片头">↶</button><button type="button" data-action="earlier-scenes" aria-label="返回已到过的场景" title="返回已到过的场景" aria-haspopup="dialog">▴</button></nav><span class="tray"><button data-action="settings" aria-label="声音与显示设置" title="声音与显示设置">♪</button><span>CH</span><button class="clock" data-action="timeline" title="调查时间线">23:59</button></span></footer>
 </div>
 <dialog id="prologue" aria-label="《消失在2008的7号楼》片头">
  <video playsinline preload="metadata" poster="./assets/prologue-cover.webp" aria-label="开场影片"></video>
@@ -31,6 +31,7 @@
   <p class="film-message" role="status"></p>
  </div>
  <button type="button" class="skip-film">跳过片头</button>
+<button type="button" class="rewind-start" data-action="restart-film" aria-label="重新开始调查，清空本轮进度并返回片头" title="重新开始调查，清空本轮进度并返回片头">↶</button>
 </dialog>
 <dialog id="drive-entry" aria-label="刘可阳的电脑 · 2026 年 12 月 31 日">
  <div class="drive-stage">
@@ -49,8 +50,9 @@
   <section class="drive-detail" aria-label="文件属性" hidden><strong></strong><p></p><button type="button">返回文件夹</button></section>
  </div>
  <div class="drive-boot" role="status" hidden></div>
+<button type="button" class="rewind-start" data-action="restart-film" aria-label="重新开始调查，清空本轮进度并返回片头" title="重新开始调查，清空本轮进度并返回片头">↶</button>
 </dialog>
 <div id="dialog-root"></div><div id="toast" role="status" aria-live="polite"></div>
-<script src="./interface.js?v=0.7.0" defer></script><script src="./game.js?v=0.7.0" defer></script><script src="./story.js?v=0.7.0" defer></script>
-<script src="./prologue.js?v=0.7.2" defer></script>
+<script src="./interface.js?v=0.7.0" defer></script><script src="./game.js?v=0.7.3" defer></script><script src="./story.js?v=0.7.0" defer></script>
+<script src="./prologue.js?v=0.7.3" defer></script>
 </body></html>

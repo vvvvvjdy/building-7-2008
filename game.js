@@ -1,9 +1,9 @@
 'use strict';
 // Separate v0.4 progress: old chapter numbers must not bypass new evidence.
 const KEY='building7.demo.v2';
-const defaultState=()=>({stage:0,maxStage:0,sticker:false,search:false,photo:100,flags:{},evidence:[],choice:null});
+const defaultState=()=>({stage:0,maxStage:0,visited:[0],sticker:false,search:false,photo:100,flags:{},evidence:[],choice:null});
 let state=defaultState();
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<=11)state={...state,...s,flags:s.flags||{},evidence:Array.isArray(s.evidence)?s.evidence:[]};}catch{}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<=11)state={...state,...s,visited:s.visited,flags:s.flags||{},evidence:Array.isArray(s.evidence)?s.evidence:[]};}catch{}
 const screen=document.querySelector('#screen'),dialog=document.querySelector('#dialog-root');
 const appWindow=document.querySelector('.app-window'),placeholder=document.querySelector('#window-placeholder');
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}};
@@ -11,7 +11,22 @@ const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const has=id=>state.evidence.includes(id);
 const addEvidence=id=>{if(!has(id))state.evidence.push(id);};
 function canVisit(n){return n===0||n===1&&state.flags.cache||n===2&&has('chat')||n===3&&state.flags.forum||n===4&&has('chat')&&has('archive')&&has('odor')||n===5&&has('photo')||n===6&&has('hazard')||n===7&&has('clinic')||n===8&&has('entry')||n>=9&&n<=10&&has('truth')||n===11&&!!state.choice;}
-function advance(n,evidence){if(evidence)addEvidence(evidence);if(!canVisit(n))return false;state.stage=n;state.maxStage=Math.max(state.maxStage,n);save();render();screen.focus({preventScroll:true});window.scrollTo(0,0);return true;}
+// Earlier versions saved evidence and a high-water mark, but no visit list.
+function restoreVisitedScenes() {
+  if (Array.isArray(state.visited)) {
+    state.visited = [...new Set([0, state.stage, ...state.visited])].filter(n => Number.isInteger(n) && n >= 0 && n <= 11 && canVisit(n));
+    return;
+  }
+  const known = [0, state.stage, state.maxStage];
+  if (state.flags.cache) known.push(1);
+  if (has('chat')) known.push(2);
+  if (state.flags.forum) known.push(3);
+  // From the class photo onward the route is linear.
+  for (let scene = 4; scene <= Math.min(state.maxStage, 11); scene++) known.push(scene);
+  state.visited = [...new Set(known)].filter(n => Number.isInteger(n) && n >= 0 && n <= 11 && canVisit(n));
+}
+restoreVisitedScenes();
+function advance(n,evidence){if(evidence)addEvidence(evidence);if(!canVisit(n))return false;if(!state.visited.includes(n))state.visited.push(n);state.stage=n;state.maxStage=Math.max(state.maxStage,n);save();render();screen.focus({preventScroll:true});window.scrollTo(0,0);return true;}
 function visit(n){return advance(n);}
 function button(a,label,cls='secondary',extra=''){return `<button type="button" class="${cls}" data-action="${a}" ${extra}>${label}</button>`;}
 const evidenceNames={chat:'跨年约定与聊天',archive:'私人备份与快照索引',odor:'居民异味记录',photo:'被删改的合影',hazard:'排放与投诉对应',clinic:'诊断修改与款项',entry:'恢复的门禁记录',truth:'事故证据链'};
@@ -36,7 +51,11 @@ case 'evidence':showModal('证据夹',state.evidence.length?`<p>已记录 ${stat
 case 'hint':case 'morehint':{const arr=hintTexts[state.stage]||['按页面中留下的线索继续。'];const key='hint'+state.stage;const level=Math.min((state.flags[key]||0)+1,arr.length);state.flags[key]=level;save();showModal('分级提示',arr.slice(0,level).map(h=>`<p>${h}</p>`).join('')+(level<arr.length?button('morehint','再看一条提示'):''));break;}
 case 'close':closeModal();break;
 case 'restart':showModal('重新开始','<p>重新开始调查并清空本次收集的线索？</p>'+button('confirm-restart','重新开始调查'));break;
-case 'confirm-restart':state=defaultState();ui.entry='qq';ui.qtab='home';ui.forumPost=null;ui.private=false;dialog.innerHTML='';save();render();break;
+case 'restart-film':case 'confirm-restart':
+  state=defaultState();save();
+  history.replaceState({...history.state,holdOpening:true},'');
+  location.reload();
+  break;
 }}
 document.addEventListener('click',e=>{const target=e.target.closest('[data-action]');if(target)act(target.dataset.action);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.innerHTML)closeModal();if(e.key==='Enter'&&e.target.id==='answer')act(e.target.dataset.submit||'search');});

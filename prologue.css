@@ -61,3 +61,17 @@
 .xp-volume-folders button:focus-visible,.xp-volume-folders button:hover{outline:1px dotted #386cb7;background:#e5f1ff}
 .xp-volume-folders img{width:clamp(60px,6vw,100px);height:auto}
 .desktop.maximized:not(.roster-open) {padding:0 0 38px}
+
+.rewind-tools {display:flex;align-items:center;margin-left:auto;flex:none}
+.rewind-tools + .tray {margin-left:0}
+.rewind-tools button, dialog .rewind-start {min-width:26px;height:26px;padding:0;border:0;border-radius:3px;box-shadow:none;background:transparent;color:white;font:17px/1 Tahoma,sans-serif;text-shadow:none}
+.rewind-tools button + button {font-size:12px}
+.rewind-tools button:hover,.rewind-tools button:focus-visible {background:#133b85}
+.rewind-tools button:focus-visible,dialog .rewind-start:focus-visible {outline:2px solid white;outline-offset:-2px}
+dialog .rewind-start,.final-mode .rewind-tools {position:fixed;bottom:max(9px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));background:#22364add;border-radius:4px;z-index:51}
+#prologue .rewind-start {bottom:auto;top:max(16px,3vh);right:auto;left:max(16px,3vw)}
+#desktop.final-mode:has(.app-window:not([hidden]))>.taskbar {display:contents}
+.final-mode:has(.app-window:not([hidden]))>.taskbar>:not(.rewind-tools) {display:none}
+.rewind-list {display:grid;gap:4px;max-height:min(49vh,360px);overflow-y:auto}
+.rewind-list button {text-align:left}
+@media (pointer:coarse) {.rewind-tools button,dialog .rewind-start {min-width:34px;height:32px}}

@@ -60,6 +60,7 @@
     boot.classList.add('qq-login');
     boot.innerHTML = '<div><b>腾讯 QQ 2008</b><strong>阳阳得意</strong><span>正在使用已保存的账号登录…</span><i></i></div>';
     await pause(quick ? 150 : 1450);
+    delete state.flags.returnedToDrive;
     state.flags.driveOpened = true;
     save();
     drive.close();
@@ -106,7 +107,7 @@
     }
   }
 
-  function showFilm() {
+  function showFilm(autoplay = true) {
     restoreFocus = document.activeElement === document.body ? null : document.activeElement;
     resumeMusic = !!ui.audio;
     if (resumeMusic) toggleMusic(false);
@@ -115,7 +116,8 @@
     film.controls = false;
     film.src = './assets/prologue-dec02.mp4';
     player.showModal();
-    playFilm();
+    if (autoplay) playFilm();
+    else playButton.focus({preventScroll:true});
   }
 
   film.addEventListener('playing', () => {
@@ -134,17 +136,45 @@
   });
   playButton.addEventListener('click', playFilm);
   player.querySelector('.skip-film').addEventListener('click', closeFilm);
+  const sceneNames = ['旧 QQ 好友面板','半夏的空间','QQ 聊天记录','跃进新村论坛','班级合影','厂区隐患排查','诊所账目与诊断','回收站','保卫科档案','系统中断','林夏的留言'];
+  function earlierScenes() {
+    return state.visited.filter(n => n < state.stage && canVisit(n)).sort((a,b) => b-a);
+  }
+
   document.addEventListener('click', event => {
-    if (event.target.closest('[data-action="confirm-restart"]')) {
-      showFilm();
-    } else if (event.target.closest('[data-action="replay-film"]')) {
+    const action = event.target.closest('[data-action]')?.dataset.action;
+    if (action === 'replay-film') {
       closeModal();
       showFilm();
+    } else if (action === 'earlier-scenes') {
+      const choices = earlierScenes().map(n => button('rewind-'+n,sceneNames[n]));
+      if (state.flags.driveOpened || state.flags.cache) choices.push(button('rewind-drive','2026 · 旧移动硬盘'));
+      showModal('返回已到过的场景', choices.length
+        ? '<p>保留已收集的线索，回到所选场景。</p><div class="rewind-list">'+choices.join('')+'</div>'
+        : '<p>这里是本轮调查的第一个场景。</p>');
+    } else if (action === 'rewind-drive' && (state.flags.driveOpened || state.flags.cache)) {
+      closeModal();
+      state.flags.returnedToDrive = true;
+      save();
+      openDrive();
+    } else if (action?.startsWith('rewind-')) {
+      const n = Number(action.slice(7));
+      if (!earlierScenes().includes(n)) return;
+      Object.assign(ui,{entry:'qq',qtab:'home',blog:false,forumPost:null,forumSnapshot:null,forumBoard:1,bbsSearching:false,photoZoom:false});
+      openWindow();
+      visit(n);
     }
   });
 
+  const holdOpening = history.state?.holdOpening === true;
+  if (holdOpening) {
+    const {holdOpening: used, ...rest} = history.state;
+    history.replaceState(rest,'');
+  }
   const savedInvestigation = state.stage > 0 || state.maxStage > 0 || state.flags.cache || state.evidence.length > 0;
-  if (!savedInvestigation && !state.flags.driveOpened) {
+  if (holdOpening) showFilm(false);
+  else if (state.flags.returnedToDrive) openDrive();
+  else if (!savedInvestigation && !state.flags.driveOpened) {
     if (state.flags.prologueSeen) openDrive();
     else showFilm();
   }
