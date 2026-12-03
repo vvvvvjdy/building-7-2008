@@ -136,3 +136,8 @@ body:has(.restore-progress) #window-title::after {content:"本地数据库 - Mic
 @media (min-width:1500px) {
  #desktop:not(.maximized) .app-window:is([data-stage="6"],[data-stage="7"]) {max-width:none}
 }
+
+.message-index {display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+.modal:has(.ending-message-video) {width:min(860px,100%);}
+.ending-message-video {display:block;width:100%;aspect-ratio:16/9;background:#171717;}
+.ending-video-status:empty {display:none;}

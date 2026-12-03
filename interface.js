@@ -103,7 +103,7 @@ function render(){
  document.title='消失在2008的7号楼 · '+title.split(' - ')[0];document.body.classList.toggle('crt',!!state.flags.crt);save();
 }
 function toast(message){const t=document.querySelector('#toast');t.textContent=message;t.classList.add('visible');clearTimeout(ui.toastTimer);ui.toastTimer=setTimeout(()=>t.classList.remove('visible'),3200)}
-function closeModal(){dialog.innerHTML='';if(ui.returnFocus?.isConnected)ui.returnFocus.focus();else screen.focus({preventScroll:true})}
+function closeModal(){dialog.querySelector('.ending-message-video')?.pause();dialog.innerHTML='';if(ui.returnFocus?.isConnected)ui.returnFocus.focus();else screen.focus({preventScroll:true})}
 function openWindow(){appWindow.hidden=false;placeholder.hidden=true;dialog.innerHTML=''}
 function retroAction(a){
  if(a.startsWith('qtab-')){ui.qtab=a.slice(5);render();return true}

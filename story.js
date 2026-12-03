@@ -408,12 +408,34 @@ function transferLetter(){
  </article>`;
 }
 function messageTranscript(){
- return `<article class="message-transcript"><p>我不是来恨你的，刘可阳。</p>
-  <p>你当年也才八岁。院子里的人都绕着我走的时候，是你还肯牵我的手，陪我回家。</p>
-  <p>大人们为了自己的利益，把那些事都算在我头上。我花了几年整理这些，想让他们好好说出我和爸爸的名字。</p>
-  <p>后来我在档案室工作，把活动室那台旧电脑的用户资料保存了下来。在这份档案里，我给你留了自己的座位。</p>
-  <p>你一路看到的回应，我都提前写好了。到了你读完这句话的时候，选择就在你手里了。</p>
+ return `<article class="message-transcript">
+  <p>刘可阳。我不是来恨你的。你那时候也才八岁。</p>
+  <p>院子里的人都绕着我走。只有你肯牵我的手，陪我回家。</p>
+  <p>这些档案，我整理了好几年。你一路看到的回应，也是我提前写好的。</p>
+  <p>现在，你愿意和我一起，把真相说出来吗？</p>
   <footer>林夏 · ${ARCHIVE.recorded}</footer></article>`;
+}
+function openRecordedMessage(){
+ showModal('林夏的预录留言', `<video class="ending-message-video" controls playsinline preload="metadata"
+  src="./assets/linxia-ending.mp4" aria-label="林夏的预录留言"></video>
+  <p class="ending-video-status" role="status"></p>
+  ${btn('open-message','阅读文字转录')}`);
+ const video=dialog.querySelector('.ending-message-video');
+ const status=dialog.querySelector('.ending-video-status');
+ const music=ui.audio;
+ if(music){
+  video.addEventListener('play',()=>music.suspend().catch(()=>{}));
+  video.addEventListener('pause',()=>music.resume().catch(()=>{}));
+ }
+ video.addEventListener('ended',()=>{
+  if(state.flags.messageRead)return;
+  state.flags.messageRead=true;
+  render();
+  ui.returnFocus=screen.querySelector('[data-action="transfer"]');
+  status.textContent='播放完毕，可以查看随盘的转交说明。';
+ });
+ video.addEventListener('error',()=>{status.textContent='视频暂时无法播放，请阅读文字转录。';});
+ video.play().catch(()=>{});
 }
 function endingScreen(){
  if(state.stage===9)return interruptionScreen();
@@ -426,11 +448,11 @@ function endingScreen(){
  if(state.flags.transfer){
   return `<section class="last-record last-decision"><div class="decision-block"><small>林夏的留言 · 最后一页</small>
    <h2>你愿意把真相说出来吗？</h2><div class="decision-choice">${btn('choose-public','公开真相')}${btn('choose-silent','暂时沉默')}</div>
-   <div class="decision-links">${btn('reread-message','重读留言')}${btn('reread-letter','重读转交说明')}</div><small>选择保存在本机，可随时重新选择。</small></div></section>`;
+   <div class="decision-links">${btn('play-message','重播留言')}${btn('reread-message','重读留言')}${btn('reread-letter','重读转交说明')}</div><small>选择保存在本机，可随时重新选择。</small></div></section>`;
  }
  return `<section class="last-record last-intro"><div class="last-message"><header><small>林夏给刘可阳 · ${ARCHIVE.recorded}</small><h2>预录留言</h2></header>
-  <div class="message-index"><button type="button" data-action="open-message"><span aria-hidden="true">▤</span> 阅读文字转录</button></div>
-  <div class="letter-open">${btn('transfer','拆开随盘的转交说明 →','','aria-describedby="letter-status"')}<small id="letter-status">${state.flags.messageRead?'':'请先读林夏的留言'}</small></div><span id="error" role="status"></span></div></section>`;
+  <div class="message-index">${btn('play-message','播放林夏的留言','primary')}<button type="button" data-action="open-message"><span aria-hidden="true">▤</span> 阅读文字转录</button></div>
+  <div class="letter-open">${btn('transfer','拆开随盘的转交说明 →','','aria-describedby="letter-status"')}<small id="letter-status">${state.flags.messageRead?'':'请先播放留言或阅读文字转录'}</small></div><span id="error" role="status"></span></div></section>`;
 }
 render=function(){
  const s=state.stage, roster=s===0&&ui.entry==='qq';
@@ -531,8 +553,9 @@ retroAction=function(a){
  case 'recover-file':restoreDatabase();return true;
  case 'finish-recovery':if(state.stage===7&&has('clinic')&&dialog.querySelector('.restore-progress progress')?.value===5){dialog.innerHTML='';advance(8,'entry');retroAction('read-gate');}return true;
  case 'submit-chain':if(state.stage!==8||!has('entry'))return true;if(chainRoles.some(([,id])=>!wasRead(id)))error('还有原件没有阅读。先点开每份材料。');else if(chainRoles.some(([,id])=>state.flags.chain?.[id]!==id))error('有材料被放到了它不能单独证明的位置。尤其注意：门禁只证明到场，安置承诺只证明利益。');else advance(9,'truth');return true;
- case 'open-message':if(state.stage===10&&has('truth')){state.flags.messageRead=true;save();render();showModal('预录留言 · 文字转录',messageTranscript());ui.returnFocus=screen.querySelector('[data-action="transfer"]');}return true;
- case 'transfer':if(state.stage===10&&has('truth')){if(!state.flags.messageRead&&!state.flags.transfer){error('请先打开林夏的留言，读完后就能查看同事的说明。');return true;}state.flags.transfer=true;save();render();showModal('随盘转交说明',transferLetter());ui.returnFocus=screen.querySelector('[data-action="reread-letter"]');}return true;
+ case 'play-message':if(state.stage===10&&has('truth'))openRecordedMessage();return true;
+ case 'open-message':if(state.stage===10&&has('truth')){dialog.querySelector('.ending-message-video')?.pause();state.flags.messageRead=true;save();render();showModal('预录留言 · 文字转录',messageTranscript());ui.returnFocus=screen.querySelector('[data-action="transfer"], [data-action="reread-message"]');}return true;
+ case 'transfer':if(state.stage===10&&has('truth')){if(!state.flags.messageRead&&!state.flags.transfer){error('请先看完林夏的留言，或阅读文字转录。');return true;}state.flags.transfer=true;save();render();showModal('随盘转交说明',transferLetter());ui.returnFocus=screen.querySelector('[data-action="reread-letter"]');}return true;
  case 'reread-message':if(state.stage===10&&has('truth'))showModal('预录留言 · 文字转录',messageTranscript());return true;
  case 'reread-letter':if(state.stage===10&&state.flags.transfer)showModal('随盘转交说明',transferLetter());return true;
  case 'previous':if(state.stage===0){ui.entry=ui.entry==='cache'?'closed':'qq';render();return true;}for(let i=state.stage-1;i>=0;i--)if(canVisit(i)){visit(i);break;}return true;
